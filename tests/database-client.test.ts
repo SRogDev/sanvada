@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { ValidationError } from "../src/shared/errors";
 import { createBrowserSupabaseClient } from "../src/infrastructure/database/client";
+import { ValidationError } from "../src/shared/errors";
 
 const URL_KEY = "NEXT_PUBLIC_SUPABASE_URL";
 const ANON_KEY = "NEXT_PUBLIC_SUPABASE_ANON_KEY";

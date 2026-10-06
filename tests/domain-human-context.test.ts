@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { ValidationError } from "../src/shared/errors";
 import {
   applyClaimVersion,
   buildSnapshot,
@@ -7,6 +6,7 @@ import {
   openClaim,
   transitionEvidenceRelevance,
 } from "../src/domains/human-context/logic";
+import { ValidationError } from "../src/shared/errors";
 
 const userId = "11111111-1111-4111-8111-111111111111";
 
@@ -48,12 +48,12 @@ describe("Evidence (PLAN §9)", () => {
       "relevant",
     );
     const processed = transitionEvidenceRelevance(e, "processed");
-    expect(() => transitionEvidenceRelevance(processed, "relevant")).toThrowError(
-      ValidationError,
-    );
-    expect(() => transitionEvidenceRelevance(processed, "pending")).toThrowError(
-      ValidationError,
-    );
+    expect(() =>
+      transitionEvidenceRelevance(processed, "relevant"),
+    ).toThrowError(ValidationError);
+    expect(() =>
+      transitionEvidenceRelevance(processed, "pending"),
+    ).toThrowError(ValidationError);
   });
 });
 

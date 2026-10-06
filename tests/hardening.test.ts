@@ -59,9 +59,7 @@ describe("POST /api/chat hardening", () => {
     expect(res.status).toBe(400);
   });
 
-  it(
-    "rate-limits repeated requests from one client",
-    async () => {
+  it("rate-limits repeated requests from one client", async () => {
     const { POST } = await import("../src/app/api/chat/route.js");
     const make = () =>
       new Request("http://localhost/api/chat", {
@@ -83,7 +81,5 @@ describe("POST /api/chat hardening", () => {
       if (res.body) await res.body.cancel();
     }
     expect(saw429).toBe(true);
-  },
-  60_000,
-  );
+  }, 60_000);
 });

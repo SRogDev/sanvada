@@ -1,71 +1,59 @@
 # Sanvada
 
-> “This AI is progressively getting to know me.”
+> "This AI is progressively getting to know me."
 
-Sanvada is a conversational AI system that progressively constructs a
-longitudinal, contextualized representation of a person — **Human Context** —
-and uses it to personalize conversations, development decisions, and
-real-world experiences.
+Sanvada is a **thesis on machine understanding of the human user** — a
+pipeline that turns raw user interaction into a calibrated, versioned
+model of a specific person, and a metric for how well it works.
+The consumer app is the demo vehicle; the product is the pipeline and,
+eventually, an API that lets *other* builders' agents understand *their*
+users better.
 
-The central product loop:
+**The metric:** per-user selection accuracy — hit@1/MRR on held-out user
+decisions — normalized by the user's own self-agreement into the
+**Understanding Quotient (UQ)**. UQ = 1 is telekinesis. The API is sold
+on ΔUQ: *sin mi API vs con mi API*, measured on the builder's own data.
+Full framing: [`docs/UNDERSTANDING.md`](docs/UNDERSTANDING.md).
 
+## What it is / what it is not
+
+- Human Context is **structured data**, not one giant prompt; Postgres is the source of truth. Historical interpretations are versioned, never silently erased. Contradictions are preserved as legitimate information.
+- The user **owns and controls** their representation. No artificial personality or mental-health scores. No diagnosis. No cross-user learning without opt-in.
+- Not analytics (PostHog), not agent observability (Langfuse), not memory infra (Mem0): Sanvada predicts the user's next choice and proves it.
+- Research LLM work (Python/Unsloth) is separated from the production app, which intentionally avoids Python, FastAPI, LangGraph, and a VPS.
+
+## Status
+
+- **Fases 0–16 done (2026-09-27):** SCREAM app, Supabase migrations 001–007, Human Context, Memory, Mind, Companion, Development, Experiences, Sentient UI, research infra, benchmark harness, QLoRA prep, production selection model behind contract, A/B evaluation, hardening, thesis.
+- **2026-10-06 — thesis reframed:** `docs/UNDERSTANDING.md` (UQ metric, sin/con API protocol, related work). **API v1 live:** `POST /api/v1/ingest`, `/understand`, `/select` + TS client (`src/api-client/`) — see `docs/API.md`. **Training spec frozen:** `research/training/SELECTION_MODEL_TRAINING.md` (GPU run pending).
+- **Blocked on Roger:** Supabase project + apply migrations + 2-user isolation test + `supabase gen types`; GPU worker for benchmark + fine-tuning runs.
+
+## API v1 (integrable)
+
+```bash
+SANVADA_API_KEY=tu-clave npm run start
 ```
-PERSON → INTERACTION → EVIDENCE → HUMAN CONTEXT → PERSONALIZED UNDERSTANDING
-  → AGENT DECISION → EXPERIENCE → REAL-WORLD OUTCOME → NEW EVIDENCE ↺
+
+```ts
+import { SanvadaClient } from "./src/api-client/sanvada-client.js";
+const sanvada = new SanvadaClient({ baseUrl: "https://tu-sanvada.com", apiKey: process.env.SANVADA_API_KEY! });
+await sanvada.ingest("user-123", [{ sourceType: "conversation", content: "prefiero sesiones cortas" }]);
+const { selections } = await sanvada.select("user-123", [
+  { experienceId: "tour-corto", fit: 0.8, novelty: 0.6, risk: "low" },
+]);
 ```
 
-## Implementation source of truth
-
-**[`PLAN.md`](PLAN.md)** — the master implementation plan. It defines the
-architecture, domain model, contracts, testing strategy, ML pipeline,
-research infrastructure, and deployment strategy, phase by phase
-(Phases 0–16). Follow it unless an explicit architectural conflict is
-discovered (then use the Architectural Change Protocol, PLAN §52).
+See [`docs/API.md`](docs/API.md).
 
 ## Stack
 
-| Layer | Choice |
-|---|---|
-| App | Next.js 16, TypeScript (strict), React 19, Vercel AI SDK 7, AI Elements / Sentient UI, PWA, Biome, Zod |
-| Data | Supabase (Postgres + Auth + Storage), Row Level Security |
-| Memory | Supermemory (semantic retrieval — never the source of truth) |
-| Research | Python, PyTorch, HF ecosystem, Unsloth; Qwen small models as initial candidates |
-
-## Architecture — SCREAM
-
-```
-src/
-├── app/               # routes: (auth), chat, self-map, experiences, evolution, settings
-├── domains/           # human-context, experiences, development, conversations, safety, users
-├── application/       # mind, companion, development, experience-selection
-├── infrastructure/    # database, memory, llm, auth, notifications, observability
-├── ui/                # chat, sentient, human-context, experiences, evolution
-└── shared/            # schemas (Zod), errors, types, utils
-research/              # datasets, generation, training, evaluation, experiments, analysis
-supabase/              # SQL migrations (Phase 1)
-```
-
-Business/domain logic never depends on UI, database implementation, model
-provider, or AI framework. Zod is a first-class contract layer across every
-boundary (PLAN §5). Enforced by `tests/architecture-boundaries.test.ts`.
-
-## Key principles
-
-- Human Context is **longitudinal**; historical interpretations are **never
-  silently erased** (claim versioning).
-- Contradictions are legitimate information, preserved — not deleted.
-- The user **owns and controls** their representation.
-- No artificial personality/mental-health score. No diagnosis.
-- Human Context is **structured data**, not one giant prompt; Postgres is the
-  source of truth.
-- The custom-trained model is **only** the Experience Selection Model.
-- Research infrastructure is separated from production infrastructure.
+Next.js 16.3.6 · TypeScript (strict) · React 19 · Vercel AI SDK 7 · AI Elements · Biome · Zod 4 · Tailwind v4 · Supabase (Postgres + Auth + Storage + RLS) · Supermemory (semantic retrieval — never the source of truth) · Vitest
 
 ## Quickstart
 
 ```bash
 cp .env.example .env.local   # fill in as phases land
-npm install --legacy-peer-deps  # npm 10.9.4 arborist workaround (see docs/architecture-decisions.md)
+npm install --legacy-peer-deps  # npm 10.9.4 arborist workaround
 npm run dev
 ```
 
@@ -76,13 +64,26 @@ npm run dev
 | `npm run lint` | `biome check .` |
 | `npm run build` | production build |
 
-## Phase status
+## Structure
 
-- [x] **Phase 0** — Repository & Architecture (`docs/phases/phase-00.md`)
-- [x] **Phase 1** — Supabase: Auth, migrations, RLS (`docs/phases/phase-01.md`)
-- [ ] **Phase 2** — Domain Layer
-- [ ] **Phase 3** — Human Context Engine
-- [ ] …through Phase 16 (see `PLAN.md` §50)
+```
+src/
+├── app/               # routes: (auth), chat, self-map, experiences, evolution, settings, api/v1
+├── api-client/        # SanvadaClient — integrable TS client for API v1
+├── domains/           # human-context, experiences, development, conversations, safety, users
+├── application/      # mind, companion, development, experience-selection, understanding
+├── infrastructure/   # database, memory, llm, auth, notifications, observability, security
+├── ui/               # chat, sentient, human-context, experiences, evolution
+└── shared/           # schemas (Zod), errors, types, utils
+research/             # datasets, generation, training, evaluation, experiments, analysis
+supabase/             # SQL migrations
+docs/
+├── UNDERSTANDING.md  # the thesis: UQ metric, sin/con API protocol, related work
+├── API.md            # API v1 integration guide
+└── thesis/           # Phase 16 research summary
+```
+
+Business/domain logic never depends on UI, database implementation, model provider, or AI framework. Zod is a first-class contract layer across every boundary (enforced by `tests/architecture-boundaries.test.ts`).
 
 ## License
 

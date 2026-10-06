@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { ValidationError } from "../src/shared/errors";
 import {
   createReport,
   finishAttempt,
@@ -7,6 +6,7 @@ import {
   resolveRecommendation,
   startAttempt,
 } from "../src/domains/experiences/logic";
+import { ValidationError } from "../src/shared/errors";
 
 const userId = "22222222-2222-4222-8222-222222222222";
 const experienceId = "33333333-3333-4333-8333-333333333333";
@@ -43,8 +43,12 @@ describe("ExperienceRecommendation lifecycle (PLAN §17)", () => {
   });
 
   it("moves proposed → accepted | rejected | expired, once", () => {
-    expect(resolveRecommendation(proposed(), "accepted").status).toBe("accepted");
-    expect(resolveRecommendation(proposed(), "rejected").status).toBe("rejected");
+    expect(resolveRecommendation(proposed(), "accepted").status).toBe(
+      "accepted",
+    );
+    expect(resolveRecommendation(proposed(), "rejected").status).toBe(
+      "rejected",
+    );
     const accepted = resolveRecommendation(proposed(), "accepted");
     expect(() => resolveRecommendation(accepted, "rejected")).toThrowError(
       ValidationError,
@@ -59,7 +63,9 @@ describe("ExperienceAttempt + Report (PLAN §§18–19)", () => {
     expect(finishAttempt(a, "completed").status).toBe("completed");
     expect(finishAttempt(a, "abandoned").status).toBe("abandoned");
     const done = finishAttempt(a, "completed");
-    expect(() => finishAttempt(done, "abandoned")).toThrowError(ValidationError);
+    expect(() => finishAttempt(done, "abandoned")).toThrowError(
+      ValidationError,
+    );
   });
 
   it("a report requires a completed attempt", () => {
