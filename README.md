@@ -69,9 +69,11 @@ Full framing: [`docs/UNDERSTANDING.md`](docs/UNDERSTANDING.md).
   turning development into permanent obligation or productivity pressure.
 - Not analytics (PostHog), not agent observability (Langfuse), not memory infra (Mem0): Sanvada predicts the user's next choice and proves it.
 - Research LLM work (Python/Unsloth) is separated from the production app, which intentionally avoids Python, FastAPI, LangGraph, and a VPS.
-- **Pivot scope (2026-11-29, Iterations 1–3 of 6):** Iteration 1
-  (docs-only product pivot), Iteration 2 (Social Foundation), and
-  Iteration 3 (Proactive Development) are done. Social Sanvada has a
+- **Pivot scope (2026-11-29, Iterations 1–4 of 6):** Iteration 1
+  (docs-only product pivot), Iteration 2 (Social Foundation),
+  Iteration 3 (Proactive Development), and Iteration 4 (Composio
+  Integration Foundation — evaluation + provider-independent seam, no
+  live provider) are done. Social Sanvada has a
   connection domain (`src/domains/connections/`): proposals with
   motives (learning, mentorship, collaboration, community, human
   support), a mutual-acceptance state machine (proposed →
@@ -94,9 +96,11 @@ Full framing: [`docs/UNDERSTANDING.md`](docs/UNDERSTANDING.md).
   Evidence, so future proposals adapt. Frequency, cooldowns, and
   stagnation thresholds are **not** decided (plan §13) — every limit
   is a caller-supplied parameter with no invented default. No internal
-  chat, feed, or followers are built, here or anywhere. Composio and
-  thesis alignment are Iterations 4–5 and are **not** designed or
-  built here.
+  chat, feed, or followers are built, here or anywhere. The
+  integration seam is Iteration 4 (evaluation + provider-independent
+  port + manual default, no live provider — see
+  [`docs/integrations.md`](docs/integrations.md)); thesis alignment
+  is Iteration 5 and is **not** designed or built here.
   Plan: [`docs/plans/sanvada-pivot-social-iteration.md`](docs/plans/sanvada-pivot-social-iteration.md).
 
 ## Status
@@ -129,6 +133,30 @@ Full framing: [`docs/UNDERSTANDING.md`](docs/UNDERSTANDING.md).
   caller-supplied parameters, no invented defaults. 125/125 vitest
   (31 new), typecheck clean, lint adds zero new issues. Next:
   Iteration 4 (Composio Integration Foundation).
+- **2026-11-29 — Pivot Iteration 4 (Composio Integration Foundation) done:**
+  evaluation + provider-independent seam, no live provider (see
+  [`docs/integrations.md`](docs/integrations.md)). Honest outcome of
+  the evaluation: **no external integration is justified for the MVP**
+  — inner, outer, social (§7.3: people continue via WhatsApp
+  themselves), and mixed experiences all execute without Sanvada
+  performing any external tool call, so no provider adapter was built
+  and no use case was invented to justify one. What was built: an
+  `IntegrationProvider` port (`src/application/integrations/ports.ts`,
+  same pattern as the selection-model port) with Zod contracts
+  (`src/shared/schemas/integrations.ts`), granular per-action
+  authorization as domain types + pure logic (`src/domains/integrations/`
+  — exact action, same user, not revoked, not expired; wildcard grants
+  rejected; execution without a matching grant is refused and the
+  provider is never called), and a `ManualIntegrationProvider` default
+  (`src/infrastructure/integrations/`) that executes nothing and returns
+  `requires_manual_action` with instructions — never a fake success — so
+  the product works with zero providers configured. No provider SDK,
+  keys, or live calls; no provider name appears anywhere under `src/`
+  (enforced by the boundary test). Specific integrations stay open
+  (plan §13); calendar creation and email send are listed as proposals
+  to revisit only if first-user validation shows a concrete need.
+  142/142 vitest (17 new), typecheck clean, lint adds zero new issues.
+  Next: Iteration 5 (Thesis Alignment).
 - **2026-10-06 — thesis reframed:** `docs/UNDERSTANDING.md` (UQ metric, sin/con API protocol, related work). **API v1 live:** `POST /api/v1/ingest`, `/understand`, `/select` + TS client (`src/api-client/`) — see `docs/API.md`. **Training spec frozen:** `research/training/SELECTION_MODEL_TRAINING.md` (GPU run pending).
 - **Blocked on Roger:** Supabase project + apply migrations + 2-user isolation test + `supabase gen types`; GPU worker for benchmark + fine-tuning runs.
 
