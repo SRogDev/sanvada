@@ -1,17 +1,46 @@
 # Sanvada: the Understanding Thesis
 
-**Status:** working definition — 2026-10-06. This document reframes the project.
-The consumer app is a demo vehicle. The thesis — and the future product — is
-the **pipeline that makes AI understand the human behind the screen**, measured,
-improvable, and sellable as an API.
+**Status:** working definition — 2026-10-06; product definition updated
+2026-11-29 by Pivot Iteration 1 (plan `docs/plans/sanvada-pivot-social-iteration.md`).
+**The product is now a personalized human-development system** (see §1
+below); the UQ metric, pipeline, and API in this document are the
+technical thesis track inside that product, unchanged except where §1
+and §6 say otherwise. The thesis itself (problem, question, objectives)
+is not rewritten until Pivot Iteration 5.
 
 ## 1. The reframe
+
+Sanvada is a **personalized human-development system** for young people
+18–25: it progressively understands a person through longitudinal Human
+Context, works with their inner world, and helps them develop
+capabilities, advance toward their aspirations, and expand what they can
+do and experience in the real world — through experiences and human
+connections. Conversation is a means; human development is the purpose;
+real life is where it must show up. The guiding principle: increase the
+person's capacity to act in the real world, not their dependence on
+Sanvada.
+
+Human Context is the longitudinal, structured, evolving, revisable
+representation of the inner world (identity, emotions, beliefs, values,
+aspirations, capabilities, conflicts, uncertainties). Experiences,
+actions, and relationships are the outer world, and the loop between
+them is continuous: what we live transforms how we understand ourselves,
+and what we discover about ourselves transforms how we live. Experiences
+must be able to produce results outside the app and feed back into Human
+Context.
+
+Sanvada is **not** a generic chatbot, academic tutor, productivity app,
+mental-health/diagnosis app, traditional social network, course platform,
+or universal skill catalog — and its audience is not defined by
+university career or academic needs (the university is a possible
+access/validation/distribution channel, not the conceptual center).
 
 Most AI products optimize for answers. Sanvada optimizes for the person.
 But "understanding the user" has always been a vibe, not a number. This thesis
 makes it a number — and then moves the number.
 
-The value is not what we give end users. The value is:
+The technical value of this thesis track — inside the product defined
+above, not a replacement for it — is:
 
 1. A **pipeline** that turns raw user interaction into a calibrated,
    versioned model of a specific human (Human Context).
@@ -125,7 +154,7 @@ see `research/training/SELECTION_MODEL_TRAINING.md`).
 |---|---|
 | What counts as "understanding"? | Per-user selection accuracy (hit@1/MRR on held-out decisions), never chat quality, recall QA, or group-level alignment. |
 | What is the ceiling? | The user's own test–retest self-agreement. UQ = 1 is telekinesis; we report distance to it honestly. |
-| Is the app the product? | No. The app is the demo vehicle and dogfood client of the API. The product is the pipeline + metric + API. |
+| Is the app the product? | Yes. The app is the personalized human-development system itself (Human Context + experiences + human connections, with real-life transfer). The pipeline + metric + API are the technical thesis track and an integrable capability inside it — not a demo vehicle, and not the product definition. |
 | PostHog / observability / memory? | Explicitly not. Analytics measures the past; observability watches the agent; memory stores facts. We predict the user's next choice — and prove it. |
 | Cross-user learning? | Never by default. Each user's model is trained only on their data unless they opt in. Understanding is per-user; the *method* is what generalizes. |
 | What is "the small improvement"? | A fine-tuned ≤4B selection model that beats a prompted general LLM on the same candidates — measured, not claimed. |

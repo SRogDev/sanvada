@@ -1,6 +1,6 @@
 # STATUS — sanvada
 
-> Single source of truth for where this project stands. Last updated: 2026-10-06.
+> Single source of truth for where this project stands. Last updated: 2026-11-29.
 > Read this before starting work. Update it in the same PR when reality changes.
 
 ## Done
@@ -9,6 +9,7 @@
 - 2026-10-06 — **API v1** (`POST /api/v1/ingest`, `/understand`, `/select`): key auth, rate limit, Zod validation, TS client (`src/api-client/`), integration guide (`docs/API.md`). In-memory store behind port; heuristic v0 behind contracts. 82/82 vitest, build green.
 - 2026-10-06 — **Training spec frozen** (`research/training/SELECTION_MODEL_TRAINING.md`): 3-tier data plan, QLoRA recipe, by-user splits, calibration (Brier/ECE), acceptance criteria, GPU runbook. Not executed — pending GPU.
 - 2026-10-06 — **Real benchmark Tier 1 (LaMP-2)**: adapter `research/src/sanvada_research/lamp2.py` (user-based split, 326 train / 50 test users, zero overlap verified); baselines on 50 real users — profile-frequency hit@1 **0.300** / MRR 0.500 / ECE 0.139 vs global-majority hit@1 0.080 (per-user info = 3.75×). SFT data built: 17.4k train / 2k val / 2.4k test (by user, ≤100/user). Real Unsloth loop in `train.py` (assistant-only masking via DataCollatorForCompletionOnlyLM); calibration (Brier/ECE) in `evaluation.py`. 39/39 pytest.
+- 2026-11-29 — **Pivot Iteration 1 (Product Pivot) done** (docs only): Sanvada redefined as a personalized human-development system for 18–25s — definition, ICP, problem/obstacles, inner-world ⇄ outer-world (Human Context) framing, and real-life transfer — in README.md, `docs/PROJECT_BRIEF.md`, and `docs/UNDERSTANDING.md` §1/§6. Plan file `docs/plans/sanvada-pivot-social-iteration.md` (v1.0, transcribed from Roger's Word doc) committed. No code, schema, or app change; nothing about the pivot is built, measured, or validated yet.
 
 ## In progress / blocked
 - Blocked on Roger: Supabase project + apply migrations 001–007 + 2-user isolation test + `supabase gen types`.
@@ -16,5 +17,6 @@
 - Pending: calibration reporting (Brier/ECE) in the evaluation harness; paper draft "The Understanding Quotient".
 
 ## Next
+- **Pivot Iteration 2 — Social Foundation:** human connections as a product pillar — connection domain, motives/criteria, mutual-acceptance flow, privacy/consent/permissions, contact exchange, recording connection outcomes as evidence (plan §11).
 - External builder pilot of the sin/con API protocol on their own held-out decisions (the sales demo).
 - Paper draft once Tier 1 (LaMP-2) numbers exist.

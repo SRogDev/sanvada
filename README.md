@@ -2,12 +2,52 @@
 
 > "This AI is progressively getting to know me."
 
-Sanvada is a **thesis on machine understanding of the human user** — a
-pipeline that turns raw user interaction into a calibrated, versioned
-model of a specific person, and a metric for how well it works.
-The consumer app is the demo vehicle; the product is the pipeline and,
-eventually, an API that lets *other* builders' agents understand *their*
-users better.
+Sanvada is a **personalized human-development system**: it progressively
+understands a person through longitudinal Human Context, works with their
+inner world, and helps them develop capabilities, advance toward their
+aspirations, and expand what they can do and experience in the real world
+— through experiences and human connections, not endless conversation.
+
+**Conversation is a means. Human development is the purpose. Real life
+is where it must show up.** Sanvada must increase a person's capacity to
+act in the real world, not their dependence on Sanvada.
+
+Sanvada is **not** a generic chatbot, not an academic tutor, not a
+productivity app, not a mental-health/diagnosis app, not a traditional
+social network, not a course platform, and not a universal skill catalog
+imposed on everyone. It works from each person's individuality: it does
+not assume everyone wants to start a business, be more productive, or
+pursue the same goals.
+
+**Who it is for:** young people **18–25** with aspirations, curiosity,
+and things they want to do with their lives, personally and
+professionally. The audience is **not** defined by university career or
+academic needs; the university is a possible access, validation, and
+distribution channel, not the conceptual center of the product.
+
+**How it works — inner world ⇄ outer world:** Human Context is the
+longitudinal, structured, evolving, revisable representation of the
+person's inner world (identity, emotions, beliefs, values, aspirations,
+capabilities, conflicts, uncertainties). Experiences, actions, and
+relationships are the outer world. The loop is continuous: what we live
+transforms how we understand ourselves, and what we discover about
+ourselves transforms how we live. Experiences must be able to produce
+results **outside the app** and feed back into Human Context — that
+real-life transfer is the point, not an afterthought.
+
+**The problem it solves:** the user needs more than information or
+advice. They need to understand themselves, discover what is holding
+them back — fear of rejection, insecurity, disorganization, lack of
+initiative, difficulty connecting, and similar obstacles — develop
+relevant capabilities, find opportunities, and turn aspirations into
+real experiences.
+
+The technical thesis track — the pipeline that turns interaction into a
+calibrated, versioned model of a person, and the **Understanding Quotient
+(UQ)** metric — continues inside this product definition (see below and
+[`docs/UNDERSTANDING.md`](docs/UNDERSTANDING.md)). The app is the
+development system itself, not a demo vehicle for an API; the API is an
+integrable technical capability, not the product definition.
 
 **The metric:** per-user selection accuracy — hit@1/MRR on held-out user
 decisions — normalized by the user's own self-agreement into the
@@ -17,14 +57,35 @@ Full framing: [`docs/UNDERSTANDING.md`](docs/UNDERSTANDING.md).
 
 ## What it is / what it is not
 
+- Sanvada is a personalized human-development system (longitudinal Human
+  Context + experiences + human connections), **not** a generic chatbot,
+  academic tutor, productivity app, mental-health/diagnosis app,
+  traditional social network, course platform, or universal skill catalog.
 - Human Context is **structured data**, not one giant prompt; Postgres is the source of truth. Historical interpretations are versioned, never silently erased. Contradictions are preserved as legitimate information.
 - The user **owns and controls** their representation. No artificial personality or mental-health scores. No diagnosis. No cross-user learning without opt-in.
+- Experiences must be able to produce results outside the app and feed
+  back into Human Context. Reflection and self-knowledge can be valuable
+  in themselves, but action in the real world is fundamental — without
+  turning development into permanent obligation or productivity pressure.
 - Not analytics (PostHog), not agent observability (Langfuse), not memory infra (Mem0): Sanvada predicts the user's next choice and proves it.
 - Research LLM work (Python/Unsloth) is separated from the production app, which intentionally avoids Python, FastAPI, LangGraph, and a VPS.
+- **Pivot scope (2026-11-29, Iteration 1 of 6):** this change is
+  docs-only — the product definition, ICP, problem, and inner/outer-world
+  framing above. Social connections, proactivity, Composio, and thesis
+  alignment are Iterations 2–5 and are **not** designed or built here.
+  No internal chat, feed, or followers are added in this iteration.
+  Plan: [`docs/plans/sanvada-pivot-social-iteration.md`](docs/plans/sanvada-pivot-social-iteration.md).
 
 ## Status
 
 - **Fases 0–16 done (2026-09-27):** SCREAM app, Supabase migrations 001–007, Human Context, Memory, Mind, Companion, Development, Experiences, Sentient UI, research infra, benchmark harness, QLoRA prep, production selection model behind contract, A/B evaluation, hardening, thesis.
+- **2026-11-29 — Pivot Iteration 1 (Product Pivot) done:** product
+  redefined as a personalized human-development system for 18–25s
+  (plan `docs/plans/sanvada-pivot-social-iteration.md`, committed in
+  this PR); README, PROJECT_BRIEF, UNDERSTANDING §1/§6, and STATUS
+  updated. Docs-only; no code, schema, or app change. Nothing about
+  the pivot is built, measured, or validated yet — that is Iterations
+  2–6. Next: Iteration 2 (Social Foundation).
 - **2026-10-06 — thesis reframed:** `docs/UNDERSTANDING.md` (UQ metric, sin/con API protocol, related work). **API v1 live:** `POST /api/v1/ingest`, `/understand`, `/select` + TS client (`src/api-client/`) — see `docs/API.md`. **Training spec frozen:** `research/training/SELECTION_MODEL_TRAINING.md` (GPU run pending).
 - **Blocked on Roger:** Supabase project + apply migrations + 2-user isolation test + `supabase gen types`; GPU worker for benchmark + fine-tuning runs.
 
