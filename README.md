@@ -69,21 +69,34 @@ Full framing: [`docs/UNDERSTANDING.md`](docs/UNDERSTANDING.md).
   turning development into permanent obligation or productivity pressure.
 - Not analytics (PostHog), not agent observability (Langfuse), not memory infra (Mem0): Sanvada predicts the user's next choice and proves it.
 - Research LLM work (Python/Unsloth) is separated from the production app, which intentionally avoids Python, FastAPI, LangGraph, and a VPS.
-- **Pivot scope (2026-11-29, Iterations 1–2 of 6):** Iteration 1
-  (docs-only product pivot) and Iteration 2 (Social Foundation) are
-  done. Social Sanvada now has a connection domain
-  (`src/domains/connections/`): proposals with motives (learning,
-  mentorship, collaboration, community, human support), a
-  mutual-acceptance state machine (proposed → awaiting_other →
-  accepted / declined), contact exchange only after mutual acceptance
-  and explicit consent, availability flags, rejection respected (no
-  re-proposal without a new explicit reason), and connection outcomes
-  recorded as evidence in the existing Evidence system. Compatibility
-  criteria and weights are **not** decided (plan §13) — the domain
-  refuses to rank candidates instead of faking a score. No internal
-  chat, feed, or followers are built, here or anywhere. Proactivity,
-  Composio, and thesis alignment are Iterations 3–5 and are **not**
-  designed or built here.
+- **Pivot scope (2026-11-29, Iterations 1–3 of 6):** Iteration 1
+  (docs-only product pivot), Iteration 2 (Social Foundation), and
+  Iteration 3 (Proactive Development) are done. Social Sanvada has a
+  connection domain (`src/domains/connections/`): proposals with
+  motives (learning, mentorship, collaboration, community, human
+  support), a mutual-acceptance state machine (proposed →
+  awaiting_other → accepted / declined), contact exchange only after
+  mutual acceptance and explicit consent, availability flags,
+  rejection respected (no re-proposal without a new explicit reason),
+  and connection outcomes recorded as evidence in the existing
+  Evidence system. Compatibility criteria and weights are **not**
+  decided (plan §13) — the domain refuses to rank candidates instead
+  of faking a score. The Development Agent now also initiates: it
+  detects opportunities from Human Context claims, experience history,
+  and stagnation signals (`src/domains/development/proactive.ts` +
+  Zod contracts in `src/shared/schemas/proactive.ts`) and proposes
+  experiences (inner, outer, social, mixed) as invitations — each
+  framed as a hypothesis and linked to the aspiration(s) and context
+  claim(s) it relates to, or it is refused. Silence is valid: with no
+  genuine opportunity it proposes nothing. Proposals are never
+  commands, never stated certainties, and never pushed twice without a
+  new explicit reason; what was learned from an outcome is recorded as
+  Evidence, so future proposals adapt. Frequency, cooldowns, and
+  stagnation thresholds are **not** decided (plan §13) — every limit
+  is a caller-supplied parameter with no invented default. No internal
+  chat, feed, or followers are built, here or anywhere. Composio and
+  thesis alignment are Iterations 4–5 and are **not** designed or
+  built here.
   Plan: [`docs/plans/sanvada-pivot-social-iteration.md`](docs/plans/sanvada-pivot-social-iteration.md).
 
 ## Status
@@ -101,6 +114,21 @@ Full framing: [`docs/UNDERSTANDING.md`](docs/UNDERSTANDING.md).
   no-insistence re-proposal rule, outcomes as Evidence; ranking
   explicitly refused (criteria/weights open, plan §13). No chat, feed,
   or followers. Next: Iteration 3 (Proactive Development).
+- **2026-11-29 — Pivot Iteration 3 (Proactive Development) done:**
+  Development Agent aligned with the new orientation (agent logic
+  only, no UI): opportunity detection over Human Context claims,
+  experience history, and stagnation signals
+  (`src/domains/development/proactive.ts`, Zod contracts in
+  `src/shared/schemas/proactive.ts`); proactive initiative via
+  `DevelopmentAgent.initiateProposals` (silence when nothing genuine,
+  duplicates skipped, caller-supplied budget); proposals as
+  hypothesis-framed invitations with mandatory aspiration + context
+  linkage, refusing certainty/commands and re-proposals without a new
+  explicit reason; outcomes recorded as Evidence for adaptation.
+  Frequency/cooldowns/stagnation thresholds remain open (plan §13) —
+  caller-supplied parameters, no invented defaults. 125/125 vitest
+  (31 new), typecheck clean, lint adds zero new issues. Next:
+  Iteration 4 (Composio Integration Foundation).
 - **2026-10-06 — thesis reframed:** `docs/UNDERSTANDING.md` (UQ metric, sin/con API protocol, related work). **API v1 live:** `POST /api/v1/ingest`, `/understand`, `/select` + TS client (`src/api-client/`) — see `docs/API.md`. **Training spec frozen:** `research/training/SELECTION_MODEL_TRAINING.md` (GPU run pending).
 - **Blocked on Roger:** Supabase project + apply migrations + 2-user isolation test + `supabase gen types`; GPU worker for benchmark + fine-tuning runs.
 
