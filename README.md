@@ -69,11 +69,21 @@ Full framing: [`docs/UNDERSTANDING.md`](docs/UNDERSTANDING.md).
   turning development into permanent obligation or productivity pressure.
 - Not analytics (PostHog), not agent observability (Langfuse), not memory infra (Mem0): Sanvada predicts the user's next choice and proves it.
 - Research LLM work (Python/Unsloth) is separated from the production app, which intentionally avoids Python, FastAPI, LangGraph, and a VPS.
-- **Pivot scope (2026-11-29, Iteration 1 of 6):** this change is
-  docs-only — the product definition, ICP, problem, and inner/outer-world
-  framing above. Social connections, proactivity, Composio, and thesis
-  alignment are Iterations 2–5 and are **not** designed or built here.
-  No internal chat, feed, or followers are added in this iteration.
+- **Pivot scope (2026-11-29, Iterations 1–2 of 6):** Iteration 1
+  (docs-only product pivot) and Iteration 2 (Social Foundation) are
+  done. Social Sanvada now has a connection domain
+  (`src/domains/connections/`): proposals with motives (learning,
+  mentorship, collaboration, community, human support), a
+  mutual-acceptance state machine (proposed → awaiting_other →
+  accepted / declined), contact exchange only after mutual acceptance
+  and explicit consent, availability flags, rejection respected (no
+  re-proposal without a new explicit reason), and connection outcomes
+  recorded as evidence in the existing Evidence system. Compatibility
+  criteria and weights are **not** decided (plan §13) — the domain
+  refuses to rank candidates instead of faking a score. No internal
+  chat, feed, or followers are built, here or anywhere. Proactivity,
+  Composio, and thesis alignment are Iterations 3–5 and are **not**
+  designed or built here.
   Plan: [`docs/plans/sanvada-pivot-social-iteration.md`](docs/plans/sanvada-pivot-social-iteration.md).
 
 ## Status
@@ -81,11 +91,16 @@ Full framing: [`docs/UNDERSTANDING.md`](docs/UNDERSTANDING.md).
 - **Fases 0–16 done (2026-09-27):** SCREAM app, Supabase migrations 001–007, Human Context, Memory, Mind, Companion, Development, Experiences, Sentient UI, research infra, benchmark harness, QLoRA prep, production selection model behind contract, A/B evaluation, hardening, thesis.
 - **2026-11-29 — Pivot Iteration 1 (Product Pivot) done:** product
   redefined as a personalized human-development system for 18–25s
-  (plan `docs/plans/sanvada-pivot-social-iteration.md`, committed in
-  this PR); README, PROJECT_BRIEF, UNDERSTANDING §1/§6, and STATUS
-  updated. Docs-only; no code, schema, or app change. Nothing about
-  the pivot is built, measured, or validated yet — that is Iterations
-  2–6. Next: Iteration 2 (Social Foundation).
+  (plan `docs/plans/sanvada-pivot-social-iteration.md`); README,
+  PROJECT_BRIEF, UNDERSTANDING §1/§6, and STATUS updated. Docs-only;
+  no code, schema, or app change.
+- **2026-11-29 — Pivot Iteration 2 (Social Foundation) done:**
+  connection domain (`src/domains/connections/` + Zod schemas in
+  `src/shared/schemas/connections.ts`): motives, mutual-acceptance
+  state machine, consent-gated contact exchange, availability flags,
+  no-insistence re-proposal rule, outcomes as Evidence; ranking
+  explicitly refused (criteria/weights open, plan §13). No chat, feed,
+  or followers. Next: Iteration 3 (Proactive Development).
 - **2026-10-06 — thesis reframed:** `docs/UNDERSTANDING.md` (UQ metric, sin/con API protocol, related work). **API v1 live:** `POST /api/v1/ingest`, `/understand`, `/select` + TS client (`src/api-client/`) — see `docs/API.md`. **Training spec frozen:** `research/training/SELECTION_MODEL_TRAINING.md` (GPU run pending).
 - **Blocked on Roger:** Supabase project + apply migrations + 2-user isolation test + `supabase gen types`; GPU worker for benchmark + fine-tuning runs.
 
@@ -131,7 +146,7 @@ npm run dev
 src/
 ├── app/               # routes: (auth), chat, self-map, experiences, evolution, settings, api/v1
 ├── api-client/        # SanvadaClient — integrable TS client for API v1
-├── domains/           # human-context, experiences, development, conversations, safety, users
+├── domains/           # human-context, experiences, development, conversations, safety, users, connections
 ├── application/      # mind, companion, development, experience-selection, understanding
 ├── infrastructure/   # database, memory, llm, auth, notifications, observability, security
 ├── ui/               # chat, sentient, human-context, experiences, evolution
