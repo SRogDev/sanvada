@@ -14,6 +14,9 @@ import from `research/`, and production tables never depend on research tables.
   (small base model) vs experimental (fine-tuned)
 - `experiments/` — experiment tracking for every research run
 - `analysis/` — results, ablations, thesis material
+- `kaggle.md` + `scripts/kaggle_smoke.py` — free Kaggle GPU for training
+  runs; the training spec in `training/SELECTION_MODEL_TRAINING.md` is
+  still unexecuted for lack of GPU, and this is the route to run it.
 
 ## Conventions
 
