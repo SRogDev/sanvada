@@ -16,12 +16,44 @@
 
 - 2026-11-29 — **Pivot Iteration 5 (Thesis Alignment) done** (docs only): `docs/thesis/thesis.md` rewritten to the new orientation (plan §9) — provisional title labeled PROVISIONAL (§9.1); problem, research question, general objective (§9.2–§9.4); evaluation dimensions A (human understanding), B (experience selection), C (real-life transfer) with variables and indicators (§9.5), observational vs causal explicitly distinguished; technical components (§9.6), model scope (§9.7: only the Experience Selection Model trained, no Human Context Model), social scope (§9.8: bounded prototype possible, not a social-network investigation, depth TBD), safety/limits (§10). `docs/UNDERSTANDING.md` §§8–10 updated to match (research questions per dimension, roadmap, honest limitations); UQ metric and sin/con API protocol kept as the technical core of dimension B; pipeline (§3) and related-work survey (§7) untouched. Experience Selection Model work mapped to dimensions B and C: exists (LaMP-2 Tier-1 hit@1 0.300 / MRR 0.500 / ECE 0.139; frozen QLoRA spec; harness hit@1/MRR/Brier/ECE) vs pending (GPU run, calibration reporting, dimensions A/C indicators — protocol, not results). No thresholds, instruments, study duration, or results invented (TBD/open per plan §13). README thesis section + STATUS updated in the same PR. 142/142 vitest, 47/47 pytest, typecheck clean, lint adds zero new issues.
 
+- 2026-11-29 — **Pivot Iteration 6 (First User Validation) PREPARED:**
+  protocol (`docs/first-user-validation.md` — setup prerequisites with
+  honest limits stated plainly: Supabase migrations 001–007 still not
+  applied, so data lives in the fallback store and does not persist
+  across restarts; `AI_GATEWAY_API_KEY` needed for real chat, otherwise
+  a demo responder; `/experiences` and `/self-map` still show labeled
+  demo data), daily/weekly rhythm for the first-use period (period
+  length undecided, plan §13), the 8 observation questions from plan
+  §11, and structured observation records: Zod schema
+  (`src/shared/schemas/observations.ts` — free text, no rating scale,
+  strict so a `rating` field is rejected), fictional JSONL example
+  template (`docs/first-user-validation/observations.example.jsonl`,
+  one EXAMPLE per question), and a tested mapping
+  (`recordObservationAsEvidence` in `src/domains/human-context/logic.ts`)
+  that records observations as Evidence through the existing
+  `createEvidence` mechanism — no second store. Build green, all
+  first-use routes (`/chat`, `/experiences`, `/self-map`, `/evolution`)
+  verified present. Nothing trained (only the Experience Selection
+  Model, plan §9.7); no Composio implementation; no internal chat/feed/
+  followers; no causal claims (observations reported as observed, never
+  as effects of Sanvada). **Prepared, not validated: the validation
+  itself awaits Roger using the product.** 153/153 vitest (11 new),
+  typecheck clean, lint adds zero new issues.
+- 2026-11-29 — **Pivot + Social Iteration complete (all 6 iterations).**
+  Open items remaining are plan §13, unchanged: social matching
+  algorithm and compatibility criteria/weights; proactive frequency
+  and conditions; definitive social availability mechanism; specific
+  Composio integrations; exact social prototype scope; experimental
+  instruments and study duration; quantitative success thresholds;
+  definitive thesis title and structure (subject to the new academic
+  order).
+
 ## In progress / blocked
 - Blocked on Roger: Supabase project + apply migrations 001–007 + 2-user isolation test + `supabase gen types`.
 - Blocked on GPU worker: benchmark harness run (Qwen3-4B vs Llama-3.2-3B vs Phi-4-mini) + fine-tuning run per training spec.
 - Pending: calibration reporting (Brier/ECE) in the evaluation harness; paper draft "The Understanding Quotient".
 
 ## Next
-- **Pivot Iteration 6 — First User Validation:** Roger as first user; observe whether Sanvada progressively understands, proposes meaningful experiences, helps move from reflection to action, facilitates valuable human connections, remembers and adapts (plan §11). A product-learning experience, not a scientific demonstration of efficacy.
+- **First User Validation (the use itself):** Roger as first user, following `docs/first-user-validation.md`; observations recorded per the protocol. A product-learning experience, not a scientific demonstration of efficacy.
 - External builder pilot of the sin/con API protocol on their own held-out decisions (the sales demo).
 - Paper draft once Tier 1 (LaMP-2) numbers exist.

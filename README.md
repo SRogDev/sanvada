@@ -114,6 +114,17 @@ Full framing: [`docs/UNDERSTANDING.md`](docs/UNDERSTANDING.md).
   Model; social scope bounded to a possible prototype, not a
   social-network investigation. No quantitative thresholds,
   instruments, or results were invented.
+  Iteration 6 (done 2026-11-29, PREPARED — see
+  [`docs/first-user-validation.md`](docs/first-user-validation.md)):
+  first-user validation protocol (setup, daily/weekly rhythm, the 8
+  observation questions from plan §11), a Zod observation schema
+  (free text, no rating scale — none is defined), a fictional JSONL
+  example template, and a tested mapping that records observations as
+  Evidence through the existing `createEvidence` mechanism. Prepared
+  means ready for Roger to use the product as first user; the
+  validation itself has NOT happened. Supabase is still not applied,
+  so data lives in the fallback store and does not persist across
+  restarts, and `/experiences` and `/self-map` still show demo data.
   Plan: [`docs/plans/sanvada-pivot-social-iteration.md`](docs/plans/sanvada-pivot-social-iteration.md).
 
 ## Status
@@ -193,6 +204,39 @@ Full framing: [`docs/UNDERSTANDING.md`](docs/UNDERSTANDING.md).
   invented (all TBD/open per plan §13). 142/142 vitest, 47/47 pytest,
   typecheck clean, lint adds zero new issues.
   Next: Iteration 6 (First User Validation).
+- **2026-11-29 — Pivot Iteration 6 (First User Validation) PREPARED:**
+  protocol (`docs/first-user-validation.md` — setup prerequisites with
+  the honest limits stated plainly: Supabase migrations 001–007 still
+  not applied so data lives in the fallback store and does not persist
+  across restarts; `AI_GATEWAY_API_KEY` needed for real chat, otherwise
+  a demo responder; `/experiences` and `/self-map` still show labeled
+  demo data), daily/weekly rhythm for the first-use period (period
+  length undecided, plan §13), the 8 observation questions from plan
+  §11, and a structured observation record: Zod schema
+  (`src/shared/schemas/observations.ts` — free text, no rating scale,
+  strict so a `rating` field is rejected), a fictional JSONL example
+  template (`docs/first-user-validation/observations.example.jsonl`,
+  one EXAMPLE per question), and a tested mapping
+  (`recordObservationAsEvidence` in `src/domains/human-context/logic.ts`)
+  that records observations as Evidence through the existing
+  `createEvidence` mechanism — no second store. Build green, all
+  first-use routes (`/chat`, `/experiences`, `/self-map`, `/evolution`)
+  verified present. Nothing trained (only the Experience Selection
+  Model, plan §9.7); no Composio implementation; no internal chat/feed/
+  followers; no causal claims (observations are reported as observed,
+  never as effects of Sanvada). **Prepared, not validated: the
+  validation itself awaits Roger using the product.** 153/153 vitest
+  (11 new), typecheck clean, lint adds zero new issues.
+- **Pivot + Social Iteration complete (all 6 iterations).** What remains
+  open is plan §13, unchanged: social matching algorithm and
+  compatibility criteria/weights; proactive frequency and conditions;
+  definitive social availability mechanism; specific Composio
+  integrations; exact social prototype scope; experimental instruments
+  and study duration; quantitative success thresholds; definitive
+  thesis title and structure (subject to the new academic order). Plus
+  the standing blockers: Supabase project + apply migrations 001–007 +
+  2-user isolation test + `supabase gen types`; GPU worker for
+  benchmark + fine-tuning runs.
 - **2026-10-06 — thesis reframed:** `docs/UNDERSTANDING.md` (UQ metric, sin/con API protocol, related work). **API v1 live:** `POST /api/v1/ingest`, `/understand`, `/select` + TS client (`src/api-client/`) — see `docs/API.md`. **Training spec frozen:** `research/training/SELECTION_MODEL_TRAINING.md` (GPU run pending).
 - **Blocked on Roger:** Supabase project + apply migrations + 2-user isolation test + `supabase gen types`; GPU worker for benchmark + fine-tuning runs.
 
