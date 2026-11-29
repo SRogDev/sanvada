@@ -6,7 +6,10 @@
 below); the UQ metric, pipeline, and API in this document are the
 technical thesis track inside that product, unchanged except where §1
 and §6 say otherwise. The thesis itself (problem, question, objectives)
-is not rewritten until Pivot Iteration 5.
+was rewritten to the new orientation in Pivot Iteration 5
+(`docs/thesis/thesis.md`); §§8–10 below match it. The UQ metric and the
+sin/con API protocol are not removed — they are the technical core of
+evaluation dimension B (experience selection) inside the new framing.
 
 ## 1. The reframe
 
@@ -189,27 +192,73 @@ Full sourced survey: `../research_notes/sanvada-user-understanding-research-2026
   understanding metric; memory APIs price infra with no fidelity metric.
   The gap is real.
 
-## 8. Research questions (the papers)
+## 8. Research questions
 
-1. Can per-user selection accuracy (hit@1/MRR on held-out decisions) be
-   formalized as a benchmark protocol other builders can adopt?
-2. Does a fine-tuned ≤4B selection model beat a prompted general LLM on
-   the same candidates — and at what data scale does the crossover happen?
-3. Are per-user choice predictions calibrated, and which user-model
+Aligned to the new thesis orientation (`docs/thesis/thesis.md` §§2–4;
+plan §9). The first three questions are the thesis questions, one per
+evaluation dimension; the rest are the technical questions of the
+selection-model track, which serves dimension B.
+
+**Thesis questions (dimensions A–C):**
+
+1. **(A — Human understanding)** Can a system build a longitudinal,
+   structured, revisable representation of a person that the person
+   recognizes as faithful, that stays consistent, updates with new
+   evidence, and preserves uncertainty and contradictions instead of
+   resolving them artificially?
+2. **(B — Experience selection)** Can that representation be used to
+   select experiences that are relevant to the person's aspirations,
+   contextually fitting, viable, and preferred over alternatives —
+   measurably better for *this* person than a non-personalized
+   baseline on the same held-out decisions?
+3. **(C — Real-life transfer)** Do the selected experiences get
+   executed and produce observable results in the person's everyday
+   life — learnings, perceived capability change, behavior evolution —
+   that persist beyond the experience itself? And can the system adapt
+   later proposals from those outcomes?
+
+**Selection-model questions (dimension B, technical core):**
+
+4. Can per-user selection accuracy (hit@1/MRR on held-out decisions)
+   be formalized as a benchmark protocol other builders can adopt?
+5. Does a fine-tuned ≤4B selection model beat a prompted general LLM
+   on the same candidates — and at what data scale does the crossover
+   happen?
+6. Are per-user choice predictions calibrated, and which user-model
    designs (text profile vs. embedding vs. fine-tune) calibrate best?
-4. How little user data suffices for above-chance hit@1 (cold start),
+7. How little user data suffices for above-chance hit@1 (cold start),
    and which representation degrades most gracefully?
-5. Does adding a memory system improve hit@1 on the user's *next
+8. Does adding a memory system improve hit@1 on the user's *next
    decision* (not recall QA)?
+
+**Observational vs causal.** Questions 1–3 are answered
+observationally unless the study design supports a causal claim:
+attributing improvements to Sanvada requires an appropriate evaluation
+design (plan §9.5). Until such a design exists and is executed, a
+positive change observed in a user is reported as an observed change
+in a Sanvada user, never as an effect of Sanvada. Instruments, study
+duration, and quantitative success thresholds for these questions are
+open (plan §13) — TBD, not assumed here.
 
 ## 9. Roadmap
 
 - [x] Pipeline contracts + heuristic baseline + benchmark harness (Phases 8–16)
 - [x] Metric formalized (this document, 2026-10-06)
+- [x] **Thesis aligned to the new orientation** (Pivot Iteration 5,
+  2026-11-29): problem, research question, and general objective
+  reformulated (plan §9.2–§9.4); evaluation dimensions A (human
+  understanding), B (experience selection), C (real-life transfer)
+  with variables and indicators (plan §9.5); evaluation protocol
+  defined with thresholds/instruments/duration explicitly TBD
+  (plan §13); Experience Selection Model work mapped to dimensions B
+  and C; social scope bounded (plan §9.8). See
+  `docs/thesis/thesis.md`.
 - [ ] **API v1**: `ingest` / `understand` / `select` as integrable REST + TS client
 - [ ] Sin/con API protocol runnable by an external builder on their data
 - [ ] Selection-model training spec → GPU run (see `research/training/SELECTION_MODEL_TRAINING.md`)
-- [ ] Calibration reporting (Brier/ECE) in the evaluation harness
+- [ ] Calibration reporting (Brier/ECE) for the fine-tuned model in the evaluation harness
+- [ ] Dimension A indicators measured (fidelity, consistency, updating, uncertainty/contradiction handling) — protocol defined, no measurements yet
+- [ ] Dimension C indicators measured (acceptance/execution rates, external-action evidence, persistence) — first data from Iteration 6 first-user validation
 - [ ] Paper draft: "The Understanding Quotient: measuring per-user selection accuracy"
 
 ## 10. Honest limitations
@@ -221,3 +270,24 @@ Full sourced survey: `../research_notes/sanvada-user-understanding-research-2026
 - The fine-tuned model does not exist yet — the training spec is written,
   the GPU run is pending.
 - Confidence calibration for the current heuristic is unmeasured.
+- **Dimensions A and C are protocol, not results.** The evaluation
+  dimensions for human understanding (fidelity, consistency, updating,
+  uncertainty/contradiction handling) and real-life transfer
+  (acceptance/execution rates, external-action evidence, persistence)
+  are defined in `docs/thesis/thesis.md` §4, but none of their
+  indicators has been measured yet. Their instruments, study duration,
+  and quantitative success thresholds are open (plan §13) — TBD.
+- **Selection evidence covers one part of one dimension, on a proxy
+  task.** The only measured selection numbers are the LaMP-2 Tier-1
+  baselines (profile-frequency hit@1 0.300 / MRR 0.500 / ECE 0.139,
+  n=50 users, 2026-10-06). They support dimension B's "preference vs
+  alternatives" and "personalization quality" indicators; they say
+  nothing about dimensions A or C, and nothing about real Sanvada
+  experiences.
+- **Observational, not causal.** Until an evaluation design that
+  supports causal attribution exists and is executed, any improvement
+  observed in a Sanvada user is reported as an observed change, never
+  as an effect of Sanvada.
+- This thesis is not clinical psychology research: Sanvada performs no
+  diagnosis and assigns no global mental-health or personality scores
+  (see `docs/thesis/thesis.md` §9).

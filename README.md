@@ -100,7 +100,20 @@ Full framing: [`docs/UNDERSTANDING.md`](docs/UNDERSTANDING.md).
   integration seam is Iteration 4 (evaluation + provider-independent
   port + manual default, no live provider — see
   [`docs/integrations.md`](docs/integrations.md)); thesis alignment
-  is Iteration 5 and is **not** designed or built here.
+  is Iteration 5 (done 2026-11-29, docs-only — see
+  [`docs/thesis/thesis.md`](docs/thesis/thesis.md)): problem,
+  research question, and objective reformulated to the new orientation
+  (plan §9); evaluation dimensions A (human understanding), B
+  (experience selection), C (real-life transfer) with variables and
+  indicators; evaluation protocol with thresholds, instruments, and
+  study duration explicitly TBD (plan §13); the Experience Selection
+  Model mapped to dimensions B and C (LaMP-2 Tier-1 hit@1 0.300 / MRR
+  0.500 / ECE 0.139 measured; GPU run, calibration reporting, and
+  dimensions A/C indicators pending — protocol, not results); the only
+  model of our own to be trained remains the Experience Selection
+  Model; social scope bounded to a possible prototype, not a
+  social-network investigation. No quantitative thresholds,
+  instruments, or results were invented.
   Plan: [`docs/plans/sanvada-pivot-social-iteration.md`](docs/plans/sanvada-pivot-social-iteration.md).
 
 ## Status
@@ -156,7 +169,30 @@ Full framing: [`docs/UNDERSTANDING.md`](docs/UNDERSTANDING.md).
   (plan §13); calendar creation and email send are listed as proposals
   to revisit only if first-user validation shows a concrete need.
   142/142 vitest (17 new), typecheck clean, lint adds zero new issues.
-  Next: Iteration 5 (Thesis Alignment).
+- **2026-11-29 — Pivot Iteration 5 (Thesis Alignment) done:**
+  docs-only. `docs/thesis/thesis.md` rewritten to the new orientation
+  (plan §9): provisional title labeled PROVISIONAL (§9.1); problem,
+  research question, and general objective reformulated (§9.2–§9.4);
+  evaluation dimensions A/B/C with variables and indicators (§9.5),
+  with observational vs causal results explicitly distinguished;
+  technical components (§9.6: domain/application/infrastructure/
+  interface, Zod contracts, Postgres source of truth, Supermemory as
+  retrieval only); model scope (§9.7: only the Experience Selection
+  Model is trained, no Human Context Model); social scope (§9.8:
+  bounded prototype possible, not a social-network investigation,
+  depth TBD by the new thesis order and resources); safety/limits
+  (§10) carried over. `docs/UNDERSTANDING.md` §§8–10 updated to
+  match (research questions per dimension, roadmap, honest
+  limitations); UQ metric and sin/con API protocol kept as the
+  technical core of dimension B. The Experience Selection Model work
+  is mapped to dimensions B and C: what exists (LaMP-2 Tier-1
+  hit@1 0.300 / MRR 0.500 / ECE 0.139; frozen QLoRA spec; harness
+  hit@1/MRR/Brier/ECE) vs what is pending (GPU run, calibration
+  reporting, dimensions A and C indicators — protocol, not results).
+  No quantitative thresholds, instruments, study duration, or results
+  invented (all TBD/open per plan §13). 142/142 vitest, 47/47 pytest,
+  typecheck clean, lint adds zero new issues.
+  Next: Iteration 6 (First User Validation).
 - **2026-10-06 — thesis reframed:** `docs/UNDERSTANDING.md` (UQ metric, sin/con API protocol, related work). **API v1 live:** `POST /api/v1/ingest`, `/understand`, `/select` + TS client (`src/api-client/`) — see `docs/API.md`. **Training spec frozen:** `research/training/SELECTION_MODEL_TRAINING.md` (GPU run pending).
 - **Blocked on Roger:** Supabase project + apply migrations + 2-user isolation test + `supabase gen types`; GPU worker for benchmark + fine-tuning runs.
 
