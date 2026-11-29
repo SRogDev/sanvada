@@ -5,4 +5,5 @@
 export * from "./connections";
 export * from "./env";
 export * from "./experience-selection";
+export * from "./integrations";
 export * from "./proactive";

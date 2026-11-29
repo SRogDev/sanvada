@@ -9,7 +9,9 @@ import { describe, expect, it } from "vitest";
 // build if a boundary is crossed.
 
 const here = dirname(fileURLToPath(import.meta.url));
-const DOMAINS_DIR = join(here, "..", "src", "domains");
+const SRC_DIR = join(here, "..", "src");
+const DOMAINS_DIR = join(SRC_DIR, "domains");
+const APPLICATION_DIR = join(SRC_DIR, "application");
 
 const FORBIDDEN: Array<{ name: string; pattern: RegExp }> = [
   { name: "next", pattern: /from\s+["']next(\/|["'])/ },
@@ -42,6 +44,39 @@ describe("architecture boundaries (PLAN §4)", () => {
         if (pattern.test(content)) {
           violations.push(`${file} imports forbidden dependency: ${name}`);
         }
+      }
+    }
+    expect(violations).toEqual([]);
+  });
+
+  // Pivot plan §8.3, iteration 4 — the integration seam lives in
+  // src/infrastructure only: the application layer defines the
+  // provider-independent port but must not import any implementation.
+  it("application layer never imports infrastructure implementations", () => {
+    const violations: string[] = [];
+    const patterns: Array<{ name: string; pattern: RegExp }> = [
+      { name: "infrastructure", pattern: /from\s+["'].*infrastructure\// },
+      { name: "infrastructure", pattern: /from\s+["']@\/infrastructure\// },
+    ];
+    for (const file of collectTsFiles(APPLICATION_DIR)) {
+      const content = readFileSync(file, "utf-8");
+      for (const { name, pattern } of patterns) {
+        if (pattern.test(content)) {
+          violations.push(`${file} imports forbidden dependency: ${name}`);
+        }
+      }
+    }
+    expect(violations).toEqual([]);
+  });
+
+  // Pivot plan §8: the provider is interchangeable infrastructure,
+  // never the core — no provider name, SDK, or vendor concept may
+  // leak into src/ at all. The evaluation doc (docs/) may name it.
+  it("no provider name leaks into src (no 'composio' anywhere under src/)", () => {
+    const violations: string[] = [];
+    for (const file of collectTsFiles(SRC_DIR)) {
+      if (/composio/i.test(readFileSync(file, "utf-8"))) {
+        violations.push(`${file} mentions a provider name`);
       }
     }
     expect(violations).toEqual([]);
