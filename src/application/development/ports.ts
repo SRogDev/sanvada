@@ -1,10 +1,16 @@
-import type { Objective } from "../../domains/development/types";
+import type {
+  DevelopmentOpportunity,
+  Objective,
+  ProactiveLimits,
+  ProactiveProposal,
+} from "../../domains/development/types";
 import type {
   ExperienceAttempt,
   ExperienceRecommendation,
   ExperienceReport,
   ExperienceRisk,
 } from "../../domains/experiences/types";
+import type { ConnectionMotive } from "../../shared/schemas/connections";
 
 export interface ExperienceCandidate {
   experienceId: string;
@@ -18,6 +24,43 @@ export interface RecommendInput {
   objectiveId: string;
   agentRunId: string;
   contextSnapshotId: string;
+}
+
+// --- Proactive Development (pivot plan §§5, 11, iteration 3) ------------------
+// The agent initiates from opportunities, not from explicit requests.
+// Limits are caller-supplied (plan §13 open); there is no default budget.
+
+export type ProactiveCandidateTarget =
+  | {
+      experienceKind: ProactiveProposal["experienceKind"];
+      experienceId: string;
+    }
+  | {
+      experienceKind: ProactiveProposal["experienceKind"];
+      candidateId: string;
+      motive: ConnectionMotive;
+    };
+
+export interface ProactiveCandidate {
+  opportunityId: string;
+  target: ProactiveCandidateTarget;
+  rationale: string;
+  /** Required to re-propose a target already proposed/declined. */
+  newReason?: string;
+}
+
+export interface InitiateProposalsInput {
+  userId: string;
+  opportunities: DevelopmentOpportunity[];
+  candidates: ProactiveCandidate[];
+  limits: ProactiveLimits;
+}
+
+export interface RecordProactiveOutcomeInput {
+  proposalId: string;
+  outcome: "completed" | "declined" | "abandoned";
+  /** What was learned from the outcome — required, for adaptation. */
+  learned: string;
 }
 
 export interface DevelopmentDeps {
@@ -39,6 +82,11 @@ export interface DevelopmentDeps {
   recordReviewRequest: (attemptId: string) => Promise<void>;
   /** Routes the report content into the Human Context Engine as evidence. */
   submitEvidence: (userId: string, content: string) => Promise<void>;
+  /** Proactive proposals already made (for de-duplication + budget). */
+  listProactiveProposals: (userId: string) => Promise<ProactiveProposal[]>;
+  persistProactiveProposal: (p: ProactiveProposal) => Promise<void>;
+  getProactiveProposal: (id: string) => Promise<ProactiveProposal | null>;
+  updateProactiveProposal: (p: ProactiveProposal) => Promise<void>;
 }
 
 export interface CompleteAttemptInput {

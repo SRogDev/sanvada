@@ -9,6 +9,7 @@
 import { describe, expect, it } from "vitest";
 import { DevelopmentAgent } from "../src/application/development/development.js";
 import type { DevelopmentDeps } from "../src/application/development/ports.js";
+import type { ProactiveProposal } from "../src/domains/development/types.js";
 import type {
   ExperienceAttempt,
   ExperienceRecommendation,
@@ -21,6 +22,7 @@ const store = {
   reports: [] as ExperienceReport[],
   reviewRequests: [] as string[],
   evidence: [] as { userId: string; content: string }[],
+  proactive: new Map<string, ProactiveProposal>(),
 };
 
 function makeDeps(): DevelopmentDeps {
@@ -68,6 +70,14 @@ function makeDeps(): DevelopmentDeps {
     },
     submitEvidence: async (userId, content) => {
       store.evidence.push({ userId, content });
+    },
+    listProactiveProposals: async () => [...store.proactive.values()],
+    persistProactiveProposal: async (p) => {
+      store.proactive.set(p.id, p);
+    },
+    getProactiveProposal: async (id) => store.proactive.get(id) ?? null,
+    updateProactiveProposal: async (p) => {
+      store.proactive.set(p.id, p);
     },
   };
 }

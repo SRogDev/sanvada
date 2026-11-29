@@ -1,4 +1,11 @@
 import {
+  canInitiate,
+  proposeProactively,
+  recordProactiveLearning,
+  resolveProactiveProposal,
+} from "../../domains/development/proactive";
+import type { ProactiveProposal } from "../../domains/development/types";
+import {
   createReport,
   finishAttempt,
   proposeRecommendation,
@@ -10,13 +17,19 @@ import type {
   ExperienceRecommendation,
   ExperienceReport,
 } from "../../domains/experiences/types";
+import type { Evidence } from "../../domains/human-context/types";
 import type {
   CompleteAttemptInput,
   DevelopmentDeps,
+  InitiateProposalsInput,
   RecommendInput,
+  RecordProactiveOutcomeInput,
 } from "./ports";
 
-/** Development agent (PLAN §31). Not a habit tracker: depth over streaks. */
+/** Development agent (PLAN §31). Not a habit tracker: depth over streaks.
+ *  Pivot iteration 3: the agent also initiates — it proposes experiences
+ *  from opportunities instead of waiting for explicit requests, and it
+ *  adapts from outcomes. Proposals are invitations, never commands. */
 export class DevelopmentAgent {
   constructor(private readonly deps: DevelopmentDeps) {}
 
@@ -94,6 +107,90 @@ export class DevelopmentAgent {
     await this.deps.recordReviewRequest(input.attemptId);
   }
 
+  // --- Proactive Development (pivot plan §§5, 11, iteration 3) --------------
+
+  /**
+   * Initiate from opportunities: propose experiences (or connections) as
+   * invitations. Returns [] when there is nothing genuine to propose.
+   * Duplicates are skipped, not pushed twice; the caller-supplied budget
+   * caps how many proposals this run may create. Linkage/certainty
+   * violations still throw — those are programmer errors, not silence.
+   */
+  async initiateProposals(
+    input: InitiateProposalsInput,
+  ): Promise<ProactiveProposal[]> {
+    const prior = await this.deps.listProactiveProposals(input.userId);
+    const created: ProactiveProposal[] = [];
+    for (const candidate of input.candidates) {
+      if (
+        !canInitiate({
+          priorProposals: [...prior, ...created],
+          limits: input.limits,
+        })
+      )
+        break;
+      const opportunity = input.opportunities.find(
+        (o) => o.id === candidate.opportunityId,
+      );
+      if (!opportunity)
+        throw new Error(`Opportunity ${candidate.opportunityId} not found.`);
+      if (
+        [...prior, ...created].some(
+          (p) =>
+            p.status !== "expired" &&
+            (("experienceId" in candidate.target &&
+              p.experienceId === candidate.target.experienceId) ||
+              ("candidateId" in candidate.target &&
+                p.candidateId === candidate.target.candidateId &&
+                p.motive === candidate.target.motive)),
+        ) &&
+        !candidate.newReason
+      ) {
+        continue;
+      }
+      const proposal = proposeProactively({
+        userId: input.userId,
+        opportunity,
+        target: candidate.target,
+        rationale: candidate.rationale,
+        certainty: "hypothesis",
+        priorProposals: [...prior, ...created],
+        newReason: candidate.newReason,
+      });
+      await this.deps.persistProactiveProposal(proposal);
+      created.push(proposal);
+    }
+    return created;
+  }
+
+  /** Decide a proactive proposal (accept / decline). Terminal. */
+  async resolveProactiveProposal(input: {
+    proposalId: string;
+    decision: "accepted" | "declined";
+  }): Promise<ProactiveProposal> {
+    const proposal = await this.requireProactiveProposal(input.proposalId);
+    const decided = resolveProactiveProposal(proposal, input.decision);
+    await this.deps.updateProactiveProposal(decided);
+    return decided;
+  }
+
+  /**
+   * Record what was learned from a proposal's outcome as Evidence, so
+   * future proposals adapt. Reuses the existing evidence mechanism;
+   * no second learning store.
+   */
+  async recordProactiveOutcome(
+    input: RecordProactiveOutcomeInput,
+  ): Promise<Evidence> {
+    const proposal = await this.requireProactiveProposal(input.proposalId);
+    const evidence = recordProactiveLearning(proposal, input.outcome, {
+      userId: proposal.userId,
+      learned: input.learned,
+    });
+    await this.deps.submitEvidence(proposal.userId, evidence.content);
+    return evidence;
+  }
+
   private emptyReport(attempt: ExperienceAttempt): ExperienceReport {
     return {
       id: `abandoned-${attempt.id}`,
@@ -116,5 +213,13 @@ export class DevelopmentAgent {
     const attempt = await this.deps.getAttempt(id);
     if (!attempt) throw new Error(`Attempt ${id} not found.`);
     return attempt;
+  }
+
+  private async requireProactiveProposal(
+    id: string,
+  ): Promise<ProactiveProposal> {
+    const proposal = await this.deps.getProactiveProposal(id);
+    if (!proposal) throw new Error(`Proactive proposal ${id} not found.`);
+    return proposal;
   }
 }
